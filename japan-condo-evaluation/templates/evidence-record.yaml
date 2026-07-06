@@ -1,0 +1,25 @@
+evidence_id: "E-001"
+category: ""
+topic: ""
+source:
+  organization: ""
+  dataset: ""
+  title: ""
+  source_type: ""
+  url: ""
+retrieved_at: ""
+subject:
+  property_name: ""
+  address: ""
+  latitude: null
+  longitude: null
+  level: "property"
+observation: ""
+fact: ""
+analysis: ""
+score_effect:
+  evaluation_category: ""
+  direction: "neutral"
+  amount: null
+confidence: 0
+quality_grade: ""

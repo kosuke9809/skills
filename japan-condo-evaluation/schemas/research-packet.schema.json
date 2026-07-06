@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Research Packet",
+  "type": "object",
+  "required": ["subagent", "scope", "findings", "evidence_records", "source_records", "confidence", "unresolved_items", "contradictions", "recommended_score_inputs"],
+  "properties": {
+    "subagent": { "type": "string" },
+    "scope": { "type": "string" },
+    "findings": { "type": "array", "items": { "type": "object" } },
+    "evidence_records": { "type": "array", "items": { "$ref": "./evidence.schema.json" } },
+    "source_records": { "type": "array", "items": { "type": "object" } },
+    "confidence": {
+      "type": "object",
+      "properties": {
+        "score": { "type": "number", "minimum": 0, "maximum": 100 },
+        "reasons": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "unresolved_items": { "type": "array", "items": { "type": "object" } },
+    "contradictions": { "type": "array", "items": { "type": "object" } },
+    "recommended_score_inputs": { "type": "array", "items": { "type": "object" } },
+    "notes": { "type": "string" }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,19 @@
+{
+  "property_name": "",
+  "unit": {
+    "unit_type": "",
+    "floor": null,
+    "area_sqm": null,
+    "direction": ""
+  },
+  "evaluation_mode": "hybrid",
+  "evaluation_status": "予備評価",
+  "final_score": null,
+  "rank": "",
+  "confidence_score": null,
+  "category_scores": [],
+  "risk_adjustments": [],
+  "hard_gates": [],
+  "pre_purchase_checks": [],
+  "evidence_ids": []
+}

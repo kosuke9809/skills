@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Japan Condo Evaluation Input",
+  "type": "object",
+  "required": ["property_name"],
+  "properties": {
+    "property_name": { "type": "string" },
+    "unit_type": { "type": "string" },
+    "floor": { "type": "integer" },
+    "price_jpy": { "type": "integer", "minimum": 0 },
+    "area_sqm": { "type": "number", "minimum": 0 },
+    "direction": { "type": "string" },
+    "evaluation_mode": {
+      "type": "string",
+      "enum": ["standard", "owner_occupier", "asset_preservation", "investment", "hybrid"],
+      "default": "hybrid"
+    },
+    "address": { "type": "string" },
+    "room_number": { "type": "string" },
+    "purchase_purpose": { "type": "string" },
+    "holding_period_years": { "type": "integer", "minimum": 0 },
+    "loan_amount": { "type": "integer", "minimum": 0 },
+    "interest_rate": { "type": "number", "minimum": 0 },
+    "down_payment": { "type": "integer", "minimum": 0 },
+    "expected_rent": { "type": "integer", "minimum": 0 },
+    "user_priorities": { "type": "array", "items": { "type": "string" } },
+    "provided_documents": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": true
+}

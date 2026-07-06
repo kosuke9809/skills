@@ -1,0 +1,4 @@
+interface:
+  display_name: "日本の分譲マンション評価"
+  short_description: "根拠付きで日本の分譲マンション購入合理性を評価"
+  default_prompt: "Use $japan-condo-evaluation to evaluate this Japanese condominium unit with evidence-backed research."
