@@ -49,12 +49,16 @@ PATTERNS = [
     ("強調語", r"非常に|極めて|大いに|劇的に|大幅に", "数値や具体的な変化に置き換えられるか"),
     # 敬語
     ("二重敬語", r"おっしゃられ|ご覧になられ|お見えになられ|お召し上がりになられ|お越しになられ|拝見させていただ", "一つの敬語に直す"),
-    ("させていただく", r"させていただ", "相手の許可や恩恵がある行為か。なければ「いたします」"),
+    ("させていただく", r"させていただ", "相手の許可を受け、自分側が恩恵を受ける行為か。そうでなければ「いたします」"),
 ]
 
 # イ形容詞＋です。ナ形容詞で「い」で終わる語は除外する。
 I_ADJ_DESU = re.compile(r"([一-龥ぁ-ん]{0,4}い)です(?=[。、！？!?\s]|$)")
 NA_ADJ_ENDING_I = ("幸い", "嫌い", "きれい", "綺麗", "大嫌い", "同い")
+# 「い」で終わる名詞（イ形容詞と誤認しやすいもの）
+NOUN_ENDING_I = ("違い", "間違い", "扱い", "願い", "思い", "争い", "戦い", "狙い", "支払い",
+                 "付き合い", "話し合い", "気遣い", "勢い", "匂い", "味わい", "賑わい", "迷い",
+                 "誓い", "占い", "住まい", "見舞い", "計らい", "振る舞い", "手伝い", "お祝い", "類い")
 
 DESU_MASU_END = re.compile(r"(?:です|ます|ました|でした|ません|でしょう|ください)[。！？!?」]?$")
 DA_END = re.compile(r"(?:だ|である|だった|であった|ない|た|る|う)[。！？!?」]?$")
@@ -63,10 +67,10 @@ DASH = re.compile(r"[—―]{1,2}")
 BOLD = re.compile(r"\*\*[^*\n]+?\*\*")
 EXCLAIM = re.compile(r"[！!](?![=\[])")
 HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
-FENCE = re.compile(r"^\s*(```|~~~)")
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 INLINE_CODE = re.compile(r"`[^`\n]*`")
-URL = re.compile(r"https?://\S+")
-KAGI = re.compile(r"「[^「」\n]*」")
+# URL は ASCII の範囲で切る（直後に続く和文を巻き込まない）
+URL = re.compile(r"https?://[!-~]+")
 CONNECTIVE_HEAD = re.compile(r"^(?:しかし|だが|ただ|ただし|ところが|けれども|一方|そのため|だから|したがって|つまり|すると|それで|それなら|では|なお|また|さらに|まず|次に|最後に|例えば|たとえば|実際|むしろ|それでも|そこで|ゆえに|このため|その結果)")
 CONNECTIVE_PARTICLE = re.compile(r"(?:ので|から|ため|けれど|のに|ても|でも|なら|たら|れば|ければ|が、|て、|し、)")
 HEDGE = re.compile(r"(?:こと|場合)(?:が|も)ある")
@@ -77,16 +81,38 @@ def mask(text, pattern):
     return pattern.sub(lambda m: " " * len(m.group(0)), text)
 
 
+def mask_kagi(lines):
+    """「」の中身を、入れ子や行をまたぐ場合も含めて空白にする。"""
+    out, depth = [], 0
+    for line in lines:
+        chars = []
+        for ch in line:
+            if ch == "「":
+                depth += 1
+                chars.append(" ")
+            elif ch == "」" and depth > 0:
+                depth -= 1
+                chars.append(" ")
+            else:
+                chars.append(" " if depth > 0 else ch)
+        out.append("".join(chars))
+    return out
+
+
 def preprocess(lines, ignore_kagi, skip_quotes):
     """コードブロック・インラインコード・URL などを空白にした行を返す。"""
     out = []
-    in_fence = False
+    fence = None  # (記号, 個数)
     for line in lines:
-        if FENCE.match(line):
-            in_fence = not in_fence
+        m = FENCE.match(line)
+        if fence is None and m:
+            fence = (m.group(1)[0], len(m.group(1)))
             out.append("")
             continue
-        if in_fence:
+        if fence is not None:
+            # 同じ記号が開始時以上の個数で並び、後ろが空白だけの行で閉じる
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= fence[1] and not m.group(2).strip():
+                fence = None
             out.append("")
             continue
         if skip_quotes and line.lstrip().startswith(">"):
@@ -94,10 +120,15 @@ def preprocess(lines, ignore_kagi, skip_quotes):
             continue
         s = mask(line, INLINE_CODE)
         s = mask(s, URL)
-        if ignore_kagi:
-            s = mask(s, KAGI)
         out.append(s)
+    if ignore_kagi:
+        out = mask_kagi(out)
     return out
+
+
+def visible_len(text):
+    """空白（点検から外した部分を含む）を除いた文字数。"""
+    return len(re.sub(r"\s", "", text))
 
 
 def snippet(line, start, end, width=12):
@@ -106,25 +137,49 @@ def snippet(line, start, end, width=12):
     return line[a:b].strip()
 
 
+LIST_ITEM = re.compile(r"^(?:[-*+]|\d+\.)\s+")
+
+
 def split_sentences(text):
     """「。」「！」「？」で文に分ける。（行番号, 文, 地の文か）のリスト。
 
-    箇条書き・表の行は「地の文ではない」として印を付ける。
+    地の文は、段落内の改行をつないでから文に分ける（折り返し位置で判定が変わらないように）。
+    行番号は文の始まる行。箇条書き・表の行は一行ずつ扱い、「地の文ではない」印を付ける。
     空行や見出しは段落の区切りとして None を挟む。
     """
     result = []
+    buf, owners = [], []  # 段落の文字列と、各文字の行番号
+
+    def emit(chars, line_of, is_body):
+        joined = "".join(chars)
+        for m in re.finditer(r"[^。！？!?]+[。！？!?」]*", joined):
+            sent = m.group(0)
+            stripped = sent.strip()
+            if not stripped:
+                continue
+            offset = m.start() + (len(sent) - len(sent.lstrip()))
+            result.append((line_of[offset], stripped, is_body))
+
+    def flush():
+        if buf:
+            emit(buf, owners, True)
+            buf.clear(); owners.clear()
+
     for lineno, line in text:
         body = line.strip()
         if not body or HEADING.match(body):
+            flush()
             result.append(None)
             continue
-        is_list = bool(re.match(r"^(?:[-*+]|\d+\.)\s+", body)) or body.startswith("|")
-        body = re.sub(r"^(?:[-*+]|\d+\.)\s+", "", body)  # 箇条書きの記号
+        if LIST_ITEM.match(body) or body.startswith("|"):
+            flush()
+            item = LIST_ITEM.sub("", body)
+            emit(list(item), [lineno] * len(item), False)
+            continue
         body = body.lstrip("> ").strip()
-        for sent in re.findall(r"[^。！？!?]+[。！？!?」]*", body):
-            sent = sent.strip()
-            if sent:
-                result.append((lineno, sent, not is_list))
+        buf.extend(body)
+        owners.extend([lineno] * len(body))
+    flush()
     return result
 
 
@@ -149,7 +204,7 @@ def check(text, ignore_kagi=False, skip_quotes=False, max_len=100):
             add(i, "感嘆符", "議論や場面の山場か", snippet(line, m.start(), m.end()))
         for m in I_ADJ_DESU.finditer(line):
             word = m.group(1)
-            if word.endswith(NA_ADJ_ENDING_I) or word.endswith("ない") and len(word) <= 2:
+            if word.endswith(NA_ADJ_ENDING_I) or word.endswith(NOUN_ENDING_I) or (word.endswith("ない") and len(word) <= 2):
                 continue
             add(i, "イ形容詞＋です", "文が前後から孤立していないか。前後ごと書き直せるか", snippet(line, m.start(), m.end()))
 
@@ -188,12 +243,15 @@ def check(text, ignore_kagi=False, skip_quotes=False, max_len=100):
     for item in sentences:
         if item is None:
             continue
-        lineno, sent, _ = item
+        lineno, sent, is_body = item
         plain = sent.rstrip("」")
-        if len(plain) > max_len:
-            add(lineno, "長い文", f"{len(plain)} 文字。意味の切れ目で分けられるか", plain[:40] + "…")
+        n = visible_len(plain)
+        if n > max_len:
+            add(lineno, "長い文", f"{n} 文字。意味の切れ目で分けられるか", plain.strip()[:40] + "…")
         if plain.count("、") >= 4:
-            add(lineno, "読点の多い文", f"読点 {plain.count('、')} 個。文を分けるか、修飾の順序を変えられるか", plain[:40] + "…")
+            add(lineno, "読点の多い文", f"読点 {plain.count('、')} 個。文を分けるか、修飾の順序を変えられるか", plain.strip()[:40] + "…")
+        if not is_body:
+            continue  # 箇条書き・表は文体の集計に入れない
         if DESU_MASU_END.search(plain):
             desu.append(lineno)
         elif DA_END.search(plain):
@@ -220,7 +278,7 @@ def check(text, ignore_kagi=False, skip_quotes=False, max_len=100):
         lineno, sent, _ = item
         plain = sent.rstrip("」").rstrip("。！？!?")
         # 短い文で、接続詞で始まらず、接続助詞も含まない
-        if len(plain) <= 30 and not CONNECTIVE_HEAD.match(plain) and not CONNECTIVE_PARTICLE.search(plain):
+        if visible_len(plain) <= 30 and not CONNECTIVE_HEAD.match(plain.strip()) and not CONNECTIVE_PARTICLE.search(plain):
             run_short.append(lineno)
         else:
             flush_short(); run_short = []
