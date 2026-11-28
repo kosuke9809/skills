@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "empirical-prompt-tuning": {
+      "source": "mizchi/skills",
+      "sourceType": "github",
+      "skillPath": "empirical-prompt-tuning/SKILL.md",
+      "computedHash": "2b864d197ac10283265fd7b881075278c84a9bf22267a5f704b2f7e3df449cd8"
+    }
+  }
+}
