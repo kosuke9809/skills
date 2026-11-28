@@ -218,6 +218,8 @@ def check(text, ignore_kagi=False, skip_quotes=False, max_len=100):
             add(i, "見出しの読点", "読点がなくても読めるなら外す", title)
         if re.search(r"[：:]|[（(][^）)]+[）)]", title):
             add(i, "見出しの複数の役割", "コロンや括弧で役割を詰めていないか", title)
+        if re.search(r"再定義|本質|夢|完全(?:ガイド|解説|版)|徹底|決定版|とは何か[：:]", title):
+            add(i, "題名・見出しの誇張", "中身を示さず大きく見せる語や型を使っていないか", title)
         if title.endswith("。"):
             add(i, "見出しが文", "結論を言い切る見出しになっていないか", title)
 
