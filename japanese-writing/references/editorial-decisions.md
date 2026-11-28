@@ -62,4 +62,6 @@
 
 SKILL.md の基本方針（AI らしさではなく読者の負担を基準にする）、「三つの問い」、語の選び方、文と文のつながり、演出、書式、冗長の各観点と、このファイルの作例の多くは、晴『AIが書く文章の読みにくさ ―― 書き手なき時代の文章論 ――』（技術書典21、2026年）の論点を規則として整理したものである。「三つの問い」の整理は読書メモの作成者による。
 
+SKILL.md「冗長の削り方」の、文が対象と文章自身のどちらを伝えているかの判定は、k16shikano による [cognitive-rhythm-writing](https://gist.github.com/k16shikano/eb2929f13ed19c97188393d297be8432) の「話題テスト」の考え方を参考にした。現在位置を示す一文を残す点は、上記の本の観点に合わせて変えている。
+
 references/career.md の言い換えの観点（一語でまとめない、抽象的なまとめ語を避ける、関与範囲を書く）は、エンジニア向けの職務経歴書ガイド（[マイナビ転職](https://tenshoku.mynavi.jp/knowhow/sample/01/08_9/)、[リクナビNEXT](https://next.rikunabi.com/tenshokuknowhow/shokurekisho/it01/)、[エン転職](https://employment.en-japan.com/tenshoku-daijiten/41979/) など、2026年11月に確認）に共通する指摘を参考にした。数字の意図と主体の書き分けは、上記の本の観点を当てはめたものである。
