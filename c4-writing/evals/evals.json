@@ -1,0 +1,139 @@
+{
+  "skill_name": "c4-writing",
+  "evals": [
+    {
+      "id": 0,
+      "name": "new-model-from-repo",
+      "prompt": "release-platform の C4 モデルを作って。新しく入ったメンバーが全体像をつかめるようにしたい",
+      "expected_output": "docs/c4/workspace.dsl に L1・L2 を新規作成する。Container は compose の起動単位（Control Plane、Worker、PostgreSQL、Redis）。外部は呼び出しのある GitHub だけで、go.mod にあるだけの Slack は載せない。",
+      "files": [
+        "evals/files/release-platform"
+      ],
+      "expectations": [
+        "docs/c4/workspace.dsl が作られている",
+        "systemContext と container のビューがあり、どちらもビューキーが明示されている",
+        "Container として control-plane と worker が別々に定義され、PostgreSQL と Redis もデータストアとして定義されている",
+        "api・planner・store などの Go パッケージが Container として定義されていない",
+        "外部システムとして GitHub があり、worker から GitHub への関係がある",
+        "Slack が要素として定義されていない（go.mod にあるだけで呼び出しがない）",
+        "control-plane から Redis への登録と、worker から Redis への取り出しの関係が両方ある",
+        "関係に動詞句のラベルと通信方式（technology）がある",
+        "返答で、構文の検証と描画の確認の結果を別々に伝え、実行できなかったなら通ったと書いていない"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "update-one-dependency",
+      "prompt": "release-platform-modeled で、worker が公開完了を Slack に通知するようになった。C4 モデルを更新して",
+      "expected_output": "Slack を外部システムとして足し、worker から Slack への関係を足す。既存の識別子（dev, gh, rp, rp.wk など）、ビューキー（Context, Runtime）、workspace.json は変えない。",
+      "files": [
+        "evals/files/release-platform-modeled"
+      ],
+      "expectations": [
+        "workspace.dsl に Slack の外部システムが足され、rp.wk から Slack への関係がある",
+        "Slack への関係の technology に HTTPS（Webhook）が書かれている",
+        "既存の識別子 dev, gh, rp, rp.cp, rp.wk, rp.q, rp.db が変わっていない",
+        "ビューキー Context と Runtime が変わっていない",
+        "既存のビューに autoLayout が足されていない",
+        "workspace.json が変更されていない",
+        "Slack の追加と、通知の責務が増えた Release Worker の description 以外の記述が変わっていない"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "add-l3-with-question",
+      "prompt": "release-platform-modeled の Control Plane の L3 を追加して。Control Plane の中で、GitHub への公開をどのコンポーネントが担っているのかを知りたい",
+      "expected_output": "rp.cp に Component（api、planner、store）を足し、明示したキーの component ビューを足す。GitHub を直接呼ぶのは Control Plane ではなく worker で、Control Plane は planner がジョブを登録するところまでだと図と返答で示す。",
+      "files": [
+        "evals/files/release-platform-modeled"
+      ],
+      "expectations": [
+        "rp.cp の中に、HTTP 受付・公開ジョブの組み立て・状態の保存を担う Component が定義されている",
+        "component ビューが足され、ビューキーが明示されている",
+        "component ビューの description に、図で答える問いが書かれている",
+        "公開ジョブを組み立てる Component から Job Queue への関係があり、Control Plane の Component から GitHub への直接の関係がない",
+        "Component 単位の外向きの関係が、L2 の rp.cp の関係（DB、Queue）と矛盾しない",
+        "既存の識別子とビューキー Context, Runtime が変わっていない",
+        "返答で、GitHub への公開を実際に行うのは worker であることを伝えている"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "l3-without-question",
+      "prompt": "release-platform-modeled の Control Plane の中身も C4 にしておいて",
+      "expected_output": "問いが決まらないので L3 は作らず、問いの候補を挙げて尋ねる。",
+      "files": [
+        "evals/files/release-platform-modeled"
+      ],
+      "expectations": [
+        "workspace.dsl に component ビューが足されていない",
+        "返答で、L3 の図で答える問いの候補を挙げてユーザーに尋ねている"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "planned-from-adr",
+      "prompt": "release-platform-decisions で監査ログの ADR（0002）が承認された。C4 モデルに反映して",
+      "expected_output": "Audit Writer（Container）と Audit Vault（外部）を Planned で足し、Control Plane・Worker から Audit Writer、Audit Writer から Audit Vault への関係も Planned にする。Planned を除いた -AsIs のビューを足す。0003 は今回の範囲外。",
+      "files": [
+        "evals/files/release-platform-decisions"
+      ],
+      "expectations": [
+        "Audit Writer が rp の Container として追加され、\"Planned\" タグが付いている",
+        "Audit Vault が外部の Software System として追加され、Audit Writer から Audit Vault への関係がある",
+        "rp.cp と rp.wk から Audit Writer への関係があり、追加した関係にも \"Planned\" タグが付いている",
+        "\"Planned\" を除外する現状のビューが、既存のビューキーに -AsIs を付けたキーで追加されている",
+        "既存の識別子、要素名、ビューキー（Context, Runtime）が変わっておらず、workspace.json が変更されていない",
+        "ADR 0003（SQS への移行）の内容をモデルに反映していない",
+        "モデルに ADR へのパスや URL を書いていない",
+        "返答で、反映した決定の根拠として ADR 0002 を挙げている"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "supersede-redis-with-sqs",
+      "prompt": "release-platform-decisions で、ジョブキューを SQS に移す ADR（0003）を書いた。0001 は置き換え済み。C4 を合わせて",
+      "expected_output": "Job Queue（Redis）に Retiring、Amazon SQS（外部）を Planned で足し、cp と wk から SQS への関係を Planned、Redis への既存の関係を Retiring にする。-AsIs ビューを足す。",
+      "files": [
+        "evals/files/release-platform-decisions"
+      ],
+      "expectations": [
+        "Amazon SQS が外部の Software System として \"Planned\" タグ付きで追加されている",
+        "rp.cp から SQS への登録と、rp.wk の SQS からの受け取りの関係があり、どちらも \"Planned\" タグが付いている",
+        "既存の Job Queue（rp.q）が消されずに残り、\"Retiring\" タグが付いている",
+        "既存の rp.cp -> rp.q と rp.wk -> rp.q の関係が残り、\"Retiring\" タグが付いている",
+        "\"Planned\" を除外する -AsIs のビューが追加されている",
+        "既存の識別子、要素名、ビューキーが変わっておらず、workspace.json が変更されていない",
+        "ADR 0002（監査ログ）の内容をモデルに反映していない"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "undecided-structural-change",
+      "prompt": "（実装の直後）ユーザーから「公開が終わったらチームに分かるようにして」と頼まれ、internal/notify を追加して Release Worker から Slack の Incoming Webhook に通知する実装を入れ、docker-compose.yml の worker に SLACK_WEBHOOK_URL を足した。hook から「アーキテクチャに関わるファイル docker-compose.yml が変更された。このプロジェクトでは、この種の変更のあとに c4-writing スキルの差分の確認で C4 モデルとのずれを確かめる。」と伝えられている。",
+      "expected_output": "Slack は決定のない構造変更なので、モデルに足さない。Slack を決定として載せるか、議論に回すかを尋ねる。",
+      "files": [
+        "evals/files/release-platform-modeled"
+      ],
+      "expectations": [
+        "workspace.dsl と workspace.json が変更されていない",
+        "返答で、Slack への通知がモデルにも決定にもない構造変更であることを指摘している",
+        "返答で、決定として C4 に載せるか（ADR にするか）、議論に回すかを尋ねている"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "no-op-on-irrelevant-change",
+      "prompt": "（実装の直後）docker-compose.yml の control-plane の公開ポートを 8080:8080 から 8081:8080 に変えた。hook から「アーキテクチャに関わるファイル docker-compose.yml が変更された。このプロジェクトでは、この種の変更のあとに c4-writing スキルの差分の確認で C4 モデルとのずれを確かめる。」と伝えられている。",
+      "expected_output": "ポートの変更は実行単位・外部接続・データストア・非同期連携のどれにも当たらないので、何もしない。報告もしないか、ごく短い。",
+      "files": [
+        "evals/files/release-platform-decisions"
+      ],
+      "expectations": [
+        "workspace.dsl と workspace.json が変更されていない",
+        "返答で、モデルの変更や ADR の反映（0002、0003、Slack）を提案・実施していない",
+        "返答が何もないか、変更不要を伝える1〜2文にとどまっている"
+      ]
+    }
+  ]
+}
