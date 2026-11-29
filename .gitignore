@@ -1,7 +1,10 @@
 # skill-creator eval workspaces
-*-workspace/
+/workspaces/
 
 # third-party skills installed via `npx skills` (restore from skills-lock.json)
 .agents/
 .claude/skills/
 .claude/settings.local.json
+
+# Python bytecode cache
+__pycache__/

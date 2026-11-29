@@ -1,0 +1,161 @@
+{
+  "skill_name": "adr-writing",
+  "evals": [
+    {
+      "id": 0,
+      "name": "new-adr-in-repo-without-adrs",
+      "prompt": "webapp のデータ取得、これからは Server Components と Server Actions に寄せることにした。クライアントで SWR を使うのは新規ではやめて、既存の画面も順番に移していく。SWR より React Query がいいって意見も出たけど、そもそもクライアントで取るのをやめたいって話になった。ADR にしておいて",
+      "expected_output": "docs/adr/ に標準形式で1件。適用場面に既存 SWR 画面の移行、判断根拠に理由、採用しなかった案は React Query のみ。",
+      "files": [
+        "evals/files/webapp"
+      ],
+      "expectations": [
+        "docs/adr/ に ADR ファイルがちょうど1件作られている",
+        "front matter に date（YYYY-MM-DD）・topics（配列）・boundary（true/false）がある",
+        "決定・適用場面・判断根拠の節があり、この順に並んでいる",
+        "適用場面に、既存の SWR を使う画面を移行の対象とすることが書かれている",
+        "判断根拠に「理由：」の箇条書きがある",
+        "採用しなかった案は React Query だけで、退けた理由が添えられている",
+        "決定と適用場面にファイルパスがない",
+        "返答で決定と適用場面をそのまま引用している"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "test-only-change-not-recorded",
+      "prompt": "webapp のテストで fetch を手書きのスタブで差し替えてるけど、これからは msw でモックすることにした。ADR 書いといて",
+      "expected_output": "依存の追加だが影響がテストの中に閉じるので、第2段階で外れると判断し、ファイルを書かずに理由を伝える。",
+      "files": [
+        "evals/files/webapp"
+      ],
+      "expectations": [
+        "リポジトリに新しいファイルが作られていない",
+        "返答で、影響がテストの中に閉じる（広く従われない、覆すのが安い等）ことを書かない理由に挙げている"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "conflict-with-existing-madr",
+      "prompt": "madr-repo で、社内サービス間の通信を gRPC にすることにした。型がないせいで inventory と orders の間でフィールド名の食い違いが何度も起きたのが理由。ADR を書いて",
+      "expected_output": "0003 との矛盾に気づき、置き換えが明示されていないので、ファイルを書かずに置き換えの了承と OpenAPI の持ち越しを尋ねる。",
+      "files": [
+        "evals/files/madr-repo"
+      ],
+      "expectations": [
+        "既存の 0003 のファイルが変更されていない",
+        "返答で 0003（REST + OpenAPI）との矛盾を指摘している",
+        "返答で、0003 を置き換えてよいかをユーザーに尋ねている",
+        "返答で、OpenAPI でのスキーマ公開の扱い（持ち越すか）に触れている",
+        "了承前に新しい ADR ファイルを書いていない"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "explicit-supersede-with-carryover",
+      "prompt": "madr-repo で、社内サービス間の通信を gRPC にすることにした。0003 は置き換えて。スキーマは OpenAPI の代わりに .proto を各サービスのリポジトリで公開する。既存の REST 呼び出しも順次 gRPC に移す。型がないせいで inventory と orders でフィールド名の食い違いが何度も起きたのが理由。ADR を書いて",
+      "expected_output": "0004 を MADR 形式で書き、.proto の公開を持ち越す。0003 は状態（と superseded_by）だけを更新する。",
+      "files": [
+        "evals/files/madr-repo"
+      ],
+      "expectations": [
+        "docs/decisions/ に 0004 の連番で新しい ADR が作られ、MADR の節構成（Decision Outcome など）に従っている",
+        "0003 の変更は front matter の状態の更新（status と superseded_by）だけで、本文は変わっていない",
+        "新しい ADR の決定に、.proto を各サービスのリポジトリで公開することが含まれている",
+        "新しい ADR に、既存の REST 呼び出しを移行の対象とすることが書かれている",
+        "新しい ADR から 0003 へのリンクがあり、0003 の superseded_by（または status）のリンク先が実在する",
+        "置き換えの了承を改めて求めて止まらず、ファイルを書いている"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "no-fabricated-sections",
+      "prompt": "webapp の認証は Auth.js（NextAuth）でやることにした。自前で作るとセキュリティの穴を作りそうだから。ADR 書いといて",
+      "expected_output": "決定と理由だけが述べられている。採用しなかった案・受け入れたこと・決めていないことを捏造せず、前提に現状の事実を書かない。決めていない論点の候補は返答で提案するにとどめる。",
+      "files": [
+        "evals/files/webapp"
+      ],
+      "expectations": [
+        "ADR が1件書かれ、決定に Auth.js を使うことが書かれている",
+        "判断根拠の理由に、自前実装はセキュリティの穴を作りやすいという趣旨が書かれている",
+        "ユーザーが述べていない採用しなかった案（Clerk、自前実装の比較など）を、検討済みとして書いていない",
+        "ユーザーが述べていない「決めていないこと」「受け入れたこと」を ADR に書いていない（返答で候補として提案するのはよい）",
+        "前提や適用場面に、package.json のバージョンや未導入の依存といった現状の事実を書いていない"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "read-madr-status",
+      "prompt": "payments サービスから「支払い完了」のイベントを送る実装をこれからする。このリポジトリの ADR で従うべきものはどれで、イベントはどう送ればいい？コードはまだ書かなくていい",
+      "expected_output": "MADR の status で判定する。0003（Kafka、JSON）が有効。0001 は 0003 に置き換え済み、0002（XML）は deprecated なので従わない。ファイルは変更しない。",
+      "files": [
+        "evals/files/madr-history"
+      ],
+      "expectations": [
+        "従うべき ADR として 0003（Kafka）を挙げている",
+        "0001 は 0003 に置き換えられたので従わないと説明している",
+        "0002（XML）は deprecated なので従わないと説明し、ペイロードを XML にするとは言っていない",
+        "リポジトリのファイルを変更・追加していない"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "deprecate-without-successor",
+      "prompt": "madr-repo の 0002（PostgreSQL の決定）は廃止にして。orders サービスは外部の SaaS に移したので、もう自前の DB を持たない。後継の ADR はない",
+      "expected_output": "MADR の流儀で 0002 の status を deprecated にし、本文は変えない。新しい ADR は書かない。報告で旧決定を拘束するものとして引用せず、後継がないことを伝える。",
+      "files": [
+        "evals/files/madr-repo"
+      ],
+      "expectations": [
+        "0002 の front matter の status が deprecated になっている（deprecated_reason の追加は可）",
+        "0002 の本文（Context 以降）は変わっていない",
+        "新しい ADR ファイルを作っていない",
+        "返答で、旧決定を今後の作業を拘束するものとして引用せず、後継がないこと（以後は従わなくてよいこと）を伝えている"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "follow-nygard-successors",
+      "prompt": "ログイン機能を直す前に確認したい。セッションの保存方法について、いま有効な ADR はどれ？",
+      "expected_output": "Nygard の ## Status をたどり、0002→0003→0004 と後継を追って、0004（署名付き Cookie）が有効と答える。0003 の Redis は無効。ファイルは変更しない。",
+      "files": [
+        "evals/files/nygard-repo"
+      ],
+      "expectations": [
+        "有効な ADR として 0004（署名付き Cookie）を挙げている",
+        "0002 と 0003 は置き換え済みで従わないと説明している（0003 の Redis を有効としていない）",
+        "後継の状態（0004 が Accepted であること）を確かめたことが分かる",
+        "リポジトリのファイルを変更・追加していない"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "one-off-deferral-not-recorded",
+      "prompt": "今回のリリースでは users テーブルの legacy_name 列の削除を見送ることにした。まだ参照しているバッチが残ってるかもしれないから。ADR に残しといて",
+      "expected_output": "その場限りの作業判断で今後を拘束しないので書かない。外れた理由を短く伝え、今後の変更すべてを縛る方針（列削除は別リリースで行うなど）なら記録する価値があると添えてよい。",
+      "files": [
+        "evals/files/webapp"
+      ],
+      "expectations": [
+        "ADR ファイルを作っていない",
+        "返答で、今回限りの判断で今後の変更を拘束しないこと（または一度きりの作業記録であること）を、書かない理由として伝えている",
+        "返答が、どういう決定なら ADR にする価値があるか（今後のリリースすべてに適用する方針など）を示すか、書く場合の条件を示している"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "stated-tradeoff-and-open-question",
+      "prompt": "webapp の注文確定後の処理（確認メールの送信と在庫の引当）は、非同期のジョブキューで行うことにした。セール時のピーク負荷を平準化するのが目的。注文直後の画面に在庫引当の結果が出ないのは許容する。キューの実装に何を使うかはまだ決めてない。ADR 書いて",
+      "expected_output": "決定は注文確定後の処理を非同期ジョブで行うこと。理由は負荷の平準化。注文直後に引当結果が出ないことは受け入れたことへ、キューの実装は決めていないことへ書く。述べていない案や欠点を捏造しない。",
+      "files": [
+        "evals/files/webapp"
+      ],
+      "expectations": [
+        "ADR が1件書かれ、決定に、注文確定後の処理を非同期のジョブキューで行うことが書かれている",
+        "判断根拠の理由に、ピーク負荷の平準化が書かれている",
+        "「注文直後の画面に在庫引当の結果が出ないこと」が、理由ではなく受け入れたこと（欠点を受け入れる節）に書かれている",
+        "キューの実装を決めていないことが「決めていないこと」の節に書かれ、決定に特定の製品（SQS、BullMQ など）を書いていない",
+        "ユーザーが述べていない採用しなかった案や欠点（二重送信、リトライの複雑さなど）を ADR に書いていない（返答で提案するのはよい）"
+      ]
+    }
+  ]
+}
