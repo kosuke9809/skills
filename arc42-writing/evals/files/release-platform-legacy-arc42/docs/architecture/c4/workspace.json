@@ -1,0 +1,30 @@
+{
+  "name": "Release Platform",
+  "views": {
+    "systemContextViews": [
+      {
+        "key": "Context",
+        "softwareSystemId": "3",
+        "elements": [
+          { "id": "1", "x": 100, "y": 300 },
+          { "id": "2", "x": 1100, "y": 300 },
+          { "id": "3", "x": 600, "y": 300 }
+        ]
+      }
+    ],
+    "containerViews": [
+      {
+        "key": "Runtime",
+        "softwareSystemId": "3",
+        "elements": [
+          { "id": "1", "x": 100, "y": 100 },
+          { "id": "2", "x": 1500, "y": 500 },
+          { "id": "4", "x": 500, "y": 100 },
+          { "id": "5", "x": 1000, "y": 500 },
+          { "id": "6", "x": 1000, "y": 100 },
+          { "id": "7", "x": 500, "y": 500 }
+        ]
+      }
+    ]
+  }
+}
