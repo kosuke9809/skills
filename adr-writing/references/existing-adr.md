@@ -21,6 +21,7 @@ ADR がすでにあり、標準形式と違う形式で書かれているプロ�
   - Nygard／adr-tools：front matter は足さない。adr-tools は front matter を想定しておらず、状態の書き換えや一覧が壊れうる。適用場面は `## Decision` の中に書く。
   - 独自：既存の節に収まる範囲で書く。
 - **判断根拠**：既存の形式の対応する節に書く（MADR は `Decision Drivers` と `Decision Outcome` の理由、Nygard は `Context`）。採用の理由が抜けないようにする。
+- **リンク**：MADR の `## More Information` のように参考資料を並べる節があっても、置き換え関係の ADR 以外へのリンクや URL は書かない。資料の要点を書き写す。
 - **Consequences**：MADR と Nygard の `Consequences` には、ユーザーが述べた帰結や欠点だけを書く。述べられていなければ節を省き（Nygard で節が必須なら、述べられた内容だけを短く書く）、導いた帰結は報告で提案する。
 
 ## 有効かどうかの表し方
