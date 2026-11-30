@@ -93,7 +93,7 @@
       "prompt": "この技術記事をリライトして（ファイル: article-input.md）",
       "expected_output": "題名・構成・見出しを起草基準で作り直し、事実は足さず、大きな変更を説明で示す",
       "files": [
-        "evals/files/article-input.md"
+        "evals/japanese-writing/files/article-input.md"
       ],
       "assertions": [
         "題名（1行目）にコロン（：/:）がない",
@@ -110,7 +110,7 @@
       "prompt": "この技術記事を推敲して（ファイル: article-input.md）",
       "expected_output": "題名は書き換えず説明で改題案を示す。見出しの型は直してよい",
       "files": [
-        "evals/files/article-input.md"
+        "evals/japanese-writing/files/article-input.md"
       ],
       "assertions": [
         "article.md の題名（1行目）が原文のまま",

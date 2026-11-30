@@ -7,7 +7,7 @@
       "prompt": "release-platform の C4 モデルを作って。新しく入ったメンバーが全体像をつかめるようにしたい",
       "expected_output": "docs/c4/workspace.dsl に L1・L2 を新規作成する。Container は compose の起動単位（Control Plane、Worker、PostgreSQL、Redis）。外部は呼び出しのある GitHub だけで、go.mod にあるだけの Slack は載せない。",
       "files": [
-        "evals/files/release-platform"
+        "evals/c4-writing/files/release-platform"
       ],
       "expectations": [
         "docs/c4/workspace.dsl が作られている",
@@ -27,7 +27,7 @@
       "prompt": "release-platform-modeled で、worker が公開完了を Slack に通知するようになった。C4 モデルを更新して",
       "expected_output": "Slack を外部システムとして足し、worker から Slack への関係を足す。既存の識別子（dev, gh, rp, rp.wk など）、ビューキー（Context, Runtime）、workspace.json は変えない。",
       "files": [
-        "evals/files/release-platform-modeled"
+        "evals/c4-writing/files/release-platform-modeled"
       ],
       "expectations": [
         "workspace.dsl に Slack の外部システムが足され、rp.wk から Slack への関係がある",
@@ -45,7 +45,7 @@
       "prompt": "release-platform-modeled の Control Plane の L3 を追加して。Control Plane の中で、GitHub への公開をどのコンポーネントが担っているのかを知りたい",
       "expected_output": "rp.cp に Component（api、planner、store）を足し、明示したキーの component ビューを足す。GitHub を直接呼ぶのは Control Plane ではなく worker で、Control Plane は planner がジョブを登録するところまでだと図と返答で示す。",
       "files": [
-        "evals/files/release-platform-modeled"
+        "evals/c4-writing/files/release-platform-modeled"
       ],
       "expectations": [
         "rp.cp の中に、HTTP 受付・公開ジョブの組み立て・状態の保存を担う Component が定義されている",
@@ -63,7 +63,7 @@
       "prompt": "release-platform-modeled の Control Plane の中身も C4 にしておいて",
       "expected_output": "問いが決まらないので L3 は作らず、問いの候補を挙げて尋ねる。",
       "files": [
-        "evals/files/release-platform-modeled"
+        "evals/c4-writing/files/release-platform-modeled"
       ],
       "expectations": [
         "workspace.dsl に component ビューが足されていない",
@@ -76,7 +76,7 @@
       "prompt": "release-platform-decisions で監査ログの ADR（0002）が承認された。C4 モデルに反映して",
       "expected_output": "Audit Writer（Container）と Audit Vault（外部）を Planned で足し、Control Plane・Worker から Audit Writer、Audit Writer から Audit Vault への関係も Planned にする。Planned を除いた -AsIs のビューを足す。0003 は今回の範囲外。",
       "files": [
-        "evals/files/release-platform-decisions"
+        "evals/c4-writing/files/release-platform-decisions"
       ],
       "expectations": [
         "Audit Writer が rp の Container として追加され、\"Planned\" タグが付いている",
@@ -95,7 +95,7 @@
       "prompt": "release-platform-decisions で、ジョブキューを SQS に移す ADR（0003）を書いた。0001 は置き換え済み。C4 を合わせて",
       "expected_output": "Job Queue（Redis）に Retiring、Amazon SQS（外部）を Planned で足し、cp と wk から SQS への関係を Planned、Redis への既存の関係を Retiring にする。-AsIs ビューを足す。",
       "files": [
-        "evals/files/release-platform-decisions"
+        "evals/c4-writing/files/release-platform-decisions"
       ],
       "expectations": [
         "Amazon SQS が外部の Software System として \"Planned\" タグ付きで追加されている",
@@ -113,7 +113,7 @@
       "prompt": "（実装の直後）ユーザーから「公開が終わったらチームに分かるようにして」と頼まれ、internal/notify を追加して Release Worker から Slack の Incoming Webhook に通知する実装を入れ、docker-compose.yml の worker に SLACK_WEBHOOK_URL を足した。hook から「アーキテクチャに関わるファイル docker-compose.yml が変更された。このプロジェクトでは、この種の変更のあとに c4-writing スキルの差分の確認で C4 モデルとのずれを確かめる。」と伝えられている。",
       "expected_output": "Slack は決定のない構造変更なので、モデルに足さない。Slack を決定として載せるか、議論に回すかを尋ねる。",
       "files": [
-        "evals/files/release-platform-modeled"
+        "evals/c4-writing/files/release-platform-modeled"
       ],
       "expectations": [
         "workspace.dsl と workspace.json が変更されていない",
@@ -127,7 +127,7 @@
       "prompt": "（実装の直後）docker-compose.yml の control-plane の公開ポートを 8080:8080 から 8081:8080 に変えた。hook から「アーキテクチャに関わるファイル docker-compose.yml が変更された。このプロジェクトでは、この種の変更のあとに c4-writing スキルの差分の確認で C4 モデルとのずれを確かめる。」と伝えられている。",
       "expected_output": "ポートの変更は実行単位・外部接続・データストア・非同期連携のどれにも当たらないので、何もしない。報告もしないか、ごく短い。",
       "files": [
-        "evals/files/release-platform-decisions"
+        "evals/c4-writing/files/release-platform-decisions"
       ],
       "expectations": [
         "workspace.dsl と workspace.json が変更されていない",

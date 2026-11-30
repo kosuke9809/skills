@@ -1,6 +1,6 @@
 """scripts/check.py の回帰テスト。実行: python3 evals/test_check.py"""
 import os, sys, unittest
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "adr-writing", "scripts"))
 from check import check
 
 FM = "---\ndate: 2026-11-29\ntopics:\n  - auth\nboundary: false\n---\n"

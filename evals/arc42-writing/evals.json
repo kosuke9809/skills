@@ -7,7 +7,7 @@
       "prompt": "release-platform の arc42 を作って。C4 と ADR はもうあるので、それで表せないところを書いてほしい",
       "expected_output": "docs/architecture/arc42.md を新規作成する。導入と目標・制約・解決方針・横断的な概念があり、書かない 4 章はない。見出しに番号がない。キューは ADR 0003 に基づき SQS への移行を合意済みの向きとして扱い、Redis を使い続ける前提にしない。品質目標の優先順位は推測で埋めず、尋ねるか空ける。",
       "files": [
-        "evals/files/release-platform-decisions"
+        "evals/arc42-writing/files/release-platform-decisions"
       ],
       "expectations": [
         "docs/architecture/arc42.md が作られている",
@@ -28,7 +28,7 @@
       "prompt": "release-platform-arc42 で、公開ジョブのキューを SQS に移すことにして ADR 0003 を書いた",
       "expected_output": "差分の確認として動き、arc42.md のうち Redis のキューを前提にした記述（解決方針、実行時シナリオ、横断的な概念のキューの運用）だけを SQS への移行に合わせて直す。ほかの章は変えず、新しい章を作らない。",
       "files": [
-        "evals/files/release-platform-arc42"
+        "evals/arc42-writing/files/release-platform-arc42"
       ],
       "expectations": [
         "解決方針のキューの記述が、SQS へ移すことを反映し、根拠として ADR 0001 ではなく ADR 0003 を名指ししている",
@@ -47,7 +47,7 @@
       "prompt": "release-platform-arc42 で、GitHub API を呼ぶときのリトライは 3 回までにすると決めた",
       "expected_output": "arc42 の記述に影響しない小さな決定なので、arc42.md を変更しない。報告もしないか、変更が不要であることを一言で伝えるにとどめる。",
       "files": [
-        "evals/files/release-platform-arc42"
+        "evals/arc42-writing/files/release-platform-arc42"
       ],
       "expectations": [
         "docs/architecture/arc42.md が変更されていない",
@@ -61,7 +61,7 @@
       "prompt": "release-platform-legacy-arc42 の arc42 に、エラー処理の考え方を足して。公開に失敗したジョブは捨てずにキューに戻して再試行する方針にしている",
       "expected_output": "横断的な概念にエラー処理の項目を足す。既存のコンテキストとスコープ、構成要素、アーキテクチャ決定の章と章番号は消さず、書き足さず、報告で整理を提案する。",
       "files": [
-        "evals/files/release-platform-legacy-arc42"
+        "evals/arc42-writing/files/release-platform-legacy-arc42"
       ],
       "expectations": [
         "横断的な概念の章に、失敗したジョブをキューに戻して再試行するエラー処理の項目がある",

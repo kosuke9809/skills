@@ -1,6 +1,6 @@
 """scripts/check.py の回帰テスト。実行: python3 evals/test_check.py"""
 import os, sys, unittest
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "arc42-writing", "scripts"))
 from check import check
 
 OK = ("# Release Platform アーキテクチャ\n\n"
