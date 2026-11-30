@@ -2,7 +2,8 @@
 """ADR の構文を機械的に点検し、直すべきかもしれない箇所の「候補」を出す。
 
 見るのは構文だけ（メタデータの型、必須の節と順序、空の節、決定に紛れた
-パスや言い切っていない語、推測の印、無効化のリンク）。記録すべき粒度か、
+パスや言い切っていない語、推測の印、無効化のリンク、置き換え関係の ADR
+以外へのリンクや URL）。記録すべき粒度か、
 根拠が十分か、捏造がないかといった意味の判断は SKILL.md の手順 6 で行う。
 自動では直さない。
 
@@ -51,6 +52,21 @@ LIBRARY_NAME_RE = re.compile(r"^`?[A-Z][A-Za-z]*\.js`?$")
 LINE_REF_RE = re.compile(r"[\w./-]+\.[A-Za-z0-9]{1,5}:\d+(?:-\d+)?")
 INFERRED_RE = re.compile(r"（推測）|\(推測\)|\(inferred\)", re.IGNORECASE)
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+URL_RE = re.compile(r"\b(?:https?|ftp)://[^\s)>\]]+|\bwww\.[^\s)>\]]+", re.IGNORECASE)
+# インラインリンク [x](target) と参照リンクの定義 [x]: target
+MD_LINK_RE = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'(][^)]*)?\)|^\s*\[[^\]]+\]:\s*<?(\S+?)>?(?:\s|$)")
+REF_HINT = "ADR は単体で読めるように書く。要点を書き写し、出典は PR の説明かコミットメッセージに書く。リンクは置き換え関係の ADR にだけ使う"
+
+
+def is_sibling_adr(target, path):
+    """リンク先が同じディレクトリの ADR（.md）か。置き換え関係のリンクとして許す。"""
+    t = target.split("#")[0]
+    if not t.lower().endswith(".md") or re.match(r"^[a-z]+:", t, re.IGNORECASE):
+        return False
+    if path is None:
+        return "/" not in t.lstrip("./") and not t.startswith("..")
+    here = os.path.dirname(os.path.abspath(path))
+    return os.path.dirname(os.path.normpath(os.path.join(here, t))) == here
 
 
 def unquote(v):
@@ -199,7 +215,7 @@ def check(text, path=None, max_decisions=4, fmt="auto"):
             if not re.search(r"理由[：:]|Reason[：:]", body, re.IGNORECASE):
                 add(hs[rat][0], "判断根拠", "「理由：」の箇条書きがない。採用した案がなぜ選ばれたかを書いたか")
 
-    # 行番号付きのパス、推測の印（本文全体）
+    # 行番号付きのパス、推測の印、外部への参照（本文全体。front matter の superseded_by / status は対象外）
     fence = False
     for n in range(body_start, len(lines)):
         line = lines[n]
@@ -210,6 +226,18 @@ def check(text, path=None, max_decisions=4, fmt="auto"):
             continue
         for m in LINE_REF_RE.finditer(line):
             add(n + 1, "行番号付きのパス", "行番号は次の編集で嘘になる", m.group(0))
+        code_free = re.sub(r"`[^`]*`", "", line)
+        url_spans = []
+        for m in URL_RE.finditer(code_free):
+            url_spans.append(m.span())
+            add(n + 1, "外部への参照", REF_HINT, m.group(0))
+        for m in MD_LINK_RE.finditer(code_free):
+            target = m.group(1) or m.group(2)
+            if any(a <= m.start(1 if m.group(1) else 2) < b for a, b in url_spans):
+                continue  # URL として出し済み
+            if target.startswith("#") or is_sibling_adr(target, path):
+                continue
+            add(n + 1, "外部への参照", REF_HINT, target)
         if INFERRED_RE.search(line):
             add(n + 1, "推測の印", "ユーザーに確かめたか。確かめたら印を外す", line)
 

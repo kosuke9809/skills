@@ -37,5 +37,26 @@ class T(unittest.TestCase):
         self.assertTrue(any(r["category"] == "決定の中のパス" for r in check(text)))
 
 
+    def test_external_references(self):
+        base = FM + "# t\n\n## 決定\n- する：x\n\n## 適用場面\n- x\n\n## 判断根拠\n- 理由：y\n"
+        refs = lambda text, path=None: [r["snippet"] for r in check(text, path) if r["category"] == "外部への参照"]
+        self.assertEqual(refs(base + "- 詳細は https://example.com/rfc/12 を参照。\n"), ["https://example.com/rfc/12"])
+        self.assertEqual(refs(base + "- [設計書](../design/auth.md) のとおり。\n"), ["../design/auth.md"])
+        self.assertEqual(refs(base + "- [議事録](https://wiki.example.com/x) で合意。\n"), ["https://wiki.example.com/x"])
+        self.assertEqual(refs(base + "[rfc]: ../rfc.md\n"), ["../rfc.md"])
+        # 置き換え関係の ADR へのリンク、コード中、front matter は許す
+        self.assertEqual(refs(base + "- 置き換え：[旧 ADR](2026-01-01-old.md) の前提が崩れた。\n"), [])
+        self.assertEqual(refs(base + "- 確認：`curl https://localhost/health` が通る。\n"), [])
+        self.assertEqual(refs(base + "```\nhttps://example.com\n```\n"), [])
+        retired = FM.replace("boundary: false", "boundary: false\nsuperseded_by: 2026-12-01-new.md") + base[len(FM):]
+        self.assertEqual(refs(retired), [])
+
+    def test_sibling_adr_resolved_by_path(self):
+        base = FM + "# t\n\n## 決定\n- する：x\n\n## 適用場面\n- x\n\n## 判断根拠\n- 理由：y\n"
+        refs = lambda text: [r["snippet"] for r in check(text, "docs/adr/2026-12-01-new.md") if r["category"] == "外部への参照"]
+        self.assertEqual(refs(base + "- [旧](./2026-01-01-old.md)\n"), [])
+        self.assertEqual(refs(base + "- [README](../README.md)\n"), ["../README.md"])
+
+
 if __name__ == "__main__":
     unittest.main()
