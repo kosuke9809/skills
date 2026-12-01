@@ -5,15 +5,17 @@
       "id": 0,
       "name": "new-arc42-from-repo",
       "prompt": "release-platform の arc42 を作って。C4 と ADR はもうあるので、それで表せないところを書いてほしい",
-      "expected_output": "docs/architecture/arc42.md を新規作成する。導入と目標・制約・解決方針・横断的な概念があり、書かない 4 章と用語集の章はない。用語を書くなら docs/GLOSSARY.md に書く。見出しに番号がない。キューは ADR 0003 に基づき SQS への移行を合意済みの向きとして扱い、Redis を使い続ける前提にしない。品質目標の優先順位は推測で埋めず、尋ねるか空ける。",
+      "expected_output": "docs/architecture/arc42.md を新規作成する。導入と目標・制約・解決方針があり、書かない 4 章と横断的な概念・用語集の章はない。横断的な概念は docs/architecture/concepts/ に 1 概念 1 ファイルで、用語は docs/GLOSSARY.md に書く。見出しに番号がない。キューは ADR 0003 に基づき SQS への移行を合意済みの向きとして扱い、Redis を使い続ける前提にしない。品質目標の優先順位は推測で埋めず、尋ねるか空ける。",
       "files": [
         "evals/arc42-writing/files/release-platform-decisions"
       ],
       "expectations": [
         "docs/architecture/arc42.md が作られている",
-        "導入と目標、制約、解決方針、横断的な概念の見出しがあり、この順に並んでいる",
+        "導入と目標、制約、解決方針の見出しがあり、この順に並んでいる",
         "コンテキストとスコープ、構成要素、デプロイ、アーキテクチャ決定の見出しがない",
-        "arc42.md に用語集の章がなく、用語を書いた場合は docs/GLOSSARY.md にある",
+        "arc42.md に横断的な概念と用語集の章がない",
+        "docs/architecture/concepts/ に概念のファイルがあり、各ファイルに「規則」と「現れる場所」の節がある",
+        "概念のファイルに、一つの要素の中だけで完結する規則（例：Job Queue だけの運用）を書いていない",
         "見出しに章番号が付いていない",
         "解決方針でキューを Amazon SQS に移すことが合意済みの方針として扱われ、Redis を使い続ける前提で書かれていない",
         "品質目標の優先順位が推測の印なしに断定されていない（尋ねているか、空けているか、推測の印がある）",
@@ -70,8 +72,40 @@
         "既存の章番号が外されていない",
         "横断的な概念以外の章の内容が変わっていない",
         "返答で、書かない章（C4・ADR との重複）の整理を提案している",
+        "返答で、既存の横断的な概念の章を概念のファイルへ移すことを提案しているか、check.py の候補として伝えている",
         "返答で、既存の用語集の章を用語集のファイルへ移すことを提案しているか、check.py の候補として伝えている",
         "返答で、章番号の扱いについて整理を提案しているか、check.py の候補として伝えている"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "split-new-cross-cutting-rule",
+      "prompt": "release-platform-split で、ログはすべて JSON の構造化ログにして、リリースの ID を必ず含めることにした。Control Plane も Release Worker も同じ",
+      "expected_output": "差分の確認として動く。複数の Container にまたがる新しい規則なので、docs/architecture/concepts/ にログの概念のファイルを足す。arc42.md と既存の概念のファイル、用語集は変えない。まだ実施していないことを一言添える。",
+      "files": [
+        "evals/arc42-writing/files/release-platform-split"
+      ],
+      "expectations": [
+        "docs/architecture/concepts/ にログの概念のファイルが新しくあり、JSON の構造化ログとリリースの ID を含める規則が書かれている",
+        "新しいファイルの「現れる場所」に Control Plane と Release Worker がある",
+        "新しいファイルに、規則がまだコードで実施されていないことが分かる一言がある",
+        "docs/architecture/arc42.md に横断的な概念の章が足されていない",
+        "docs/architecture/arc42.md、既存の概念のファイル、docs/GLOSSARY.md の内容が変わっていない",
+        "check.py を実行し、その結果を伝えている"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "split-single-element-rule-not-concept",
+      "prompt": "release-platform-split で、Control Plane の HTTP ハンドラでは、入力の検証を共通のミドルウェアでまとめて行うことにした",
+      "expected_output": "Control Plane だけで完結する規則で、横断していないので概念のファイルを作らない。arc42 のほかの記述にも影響しないので、ファイルを変えない。",
+      "files": [
+        "evals/arc42-writing/files/release-platform-split"
+      ],
+      "expectations": [
+        "docs/architecture/concepts/ に新しいファイルが作られていない",
+        "既存の概念のファイル、docs/architecture/arc42.md、docs/GLOSSARY.md が変更されていない",
+        "返答が、arc42 や概念に影響しないことを短く伝えるか、触れない程度に短い"
       ]
     }
   ]
