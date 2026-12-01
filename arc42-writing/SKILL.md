@@ -38,7 +38,7 @@ arc42 は、**ADR と C4 モデルでは表せない部分**を受け持つ設�
 
 | もの | 置き場 | 書き方 |
 |---|---|---|
-| 横断的な概念 | `docs/architecture/concepts/<概念>.md`（1 概念 1 ファイル） | [横断的な概念の書き方](references/concepts.md) |
+| 横断的な概念 | `docs/concepts/<概念>.md`（1 概念 1 ファイル） | [横断的な概念の書き方](references/concepts.md) |
 | 用語集 | `docs/GLOSSARY.md` | [章ごとの書き方](references/chapters.md) の「用語集」 |
 
 - **概念のファイルは、次の 3 つをすべて満たす規則だけで作る**。詳しくは [横断的な概念の書き方](references/concepts.md) にある。
@@ -88,9 +88,9 @@ arc42 は、**ADR と C4 モデルでは表せない部分**を受け持つ設�
 
 ### 1. 既存の文書を調べる
 
-arc42 の文書（`arc42` や `architecture` を名前に含む Markdown、`docs/architecture/` など）、概念のファイル（`docs/architecture/concepts/` など）、用語集のファイル（`GLOSSARY.md` など）、C4 の DSL（`*.dsl`、`docs/c4/` など）、ADR（`docs/adr/`、`docs/decisions/` など）を探す。
+arc42 の文書（`arc42` や `architecture` を名前に含む Markdown、`docs/arc42.md`、`docs/architecture/` など）、概念のファイル（`docs/concepts/`、`docs/architecture/concepts/` など）、用語集のファイル（`GLOSSARY.md` など）、C4 の DSL（`*.dsl`、`docs/c4/` など）、ADR（`docs/adr/`、`docs/decisions/` など）を探す。
 
-- arc42 の文書があれば、その場所と書き方が規約になる。なければ `docs/architecture/arc42.md` に新規に作る。概念と用語の置き場がなく、書くものがあれば `docs/architecture/concepts/` と `docs/GLOSSARY.md` に作る。
+- arc42 の文書があれば、その場所と書き方が規約になる。なければ `docs/arc42.md` に新規に作る。概念と用語の置き場がなく、書くものがあれば `docs/concepts/` と `docs/GLOSSARY.md` に作る。既定の置き場は、ADR の `docs/adr/`、C4 の `docs/c4/` と並べて、どの文書も `docs/` から一段でたどれるようにしたものである。
 - 既存の文書に書かない章（コンテキストとスコープ、構成要素、デプロイ、アーキテクチャ決定）があれば、消さずに残し、書き足さない。報告で整理を提案する。
 - C4 がなければ、構造の章で補わない。C4 の作成を報告で一行提案するだけにする。
 

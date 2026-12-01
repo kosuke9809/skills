@@ -80,7 +80,7 @@ class T(unittest.TestCase):
 
     def test_concept_file_clean(self):
         self.assertEqual(check(CONCEPT), [])
-        self.assertEqual(check(CONCEPT, "docs/architecture/concepts/audit.md"), [])
+        self.assertEqual(check(CONCEPT, "docs/concepts/audit.md"), [])
         en = CONCEPT.replace("規則", "Rules").replace("現れる場所", "Where it applies").replace("根拠", "Rationale")
         self.assertEqual(check(en), [])
 
@@ -92,7 +92,7 @@ class T(unittest.TestCase):
         self.assertIn("節の不足", c)
 
     def test_concept_unknown_section_in_concepts_dir(self):
-        c = {r["category"] for r in check(CONCEPT + "\n## 背景\n\nx\n", "docs/architecture/concepts/audit.md")}
+        c = {r["category"] for r in check(CONCEPT + "\n## 背景\n\nx\n", "docs/concepts/audit.md")}
         self.assertIn("節の名前", c)
 
     def test_concept_order_and_empty(self):
