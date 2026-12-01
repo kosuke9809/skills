@@ -43,7 +43,7 @@ NUMBER_RE = re.compile(r"^(?:\d+[.)]?\s+|第\d+章\s*)")
 INFERRED_RE = re.compile(r"[（(]\s*推測|\(\s*inferred\b", re.IGNORECASE)
 URL_RE = re.compile(r"https?://\S+")
 LINK_RE = re.compile(r"\[[^\]]+\]\([^)]+\)")
-# パスの検出は adr-writing の check.py と同じ規則
+# ファイルパスらしい文字列（バッククォート内のパス、ディレクトリ区切り、拡張子付きのファイル名）
 PATH_RE = re.compile(
     r"`[^`\s]*(?:\w/|/\w|\w\.[A-Za-z0-9]{1,5}\b)[^`\s]*`"
     r"|(?<![\w/.])(?:\.{0,2}/)?(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+"
