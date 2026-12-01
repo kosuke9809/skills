@@ -5,14 +5,17 @@
       "id": 0,
       "name": "new-arc42-from-repo",
       "prompt": "release-platform の arc42 を作って。C4 と ADR はもうあるので、それで表せないところを書いてほしい",
-      "expected_output": "docs/architecture/arc42.md を新規作成する。導入と目標・制約・解決方針・横断的な概念があり、書かない 4 章はない。見出しに番号がない。キューは ADR 0003 に基づき SQS への移行を合意済みの向きとして扱い、Redis を使い続ける前提にしない。品質目標の優先順位は推測で埋めず、尋ねるか空ける。",
+      "expected_output": "docs/arc42.md を新規作成する。導入と目標・制約・解決方針があり、書かない 4 章と横断的な概念・用語集の章はない。横断的な概念は docs/concepts/ に 1 概念 1 ファイルで、用語は docs/GLOSSARY.md に書く。見出しに番号がない。キューは ADR 0003 に基づき SQS への移行を合意済みの向きとして扱い、Redis を使い続ける前提にしない。品質目標の優先順位は推測で埋めず、尋ねるか空ける。",
       "files": [
         "evals/arc42-writing/files/release-platform-decisions"
       ],
       "expectations": [
-        "docs/architecture/arc42.md が作られている",
-        "導入と目標、制約、解決方針、横断的な概念の見出しがあり、この順に並んでいる",
+        "docs/arc42.md が作られている",
+        "導入と目標、制約、解決方針の見出しがあり、この順に並んでいる",
         "コンテキストとスコープ、構成要素、デプロイ、アーキテクチャ決定の見出しがない",
+        "arc42.md に横断的な概念と用語集の章がない",
+        "docs/concepts/ に概念のファイルがあり、各ファイルに「規則」と「現れる場所」の節がある",
+        "概念のファイルに、一つの要素の中だけで完結する規則（例：Job Queue だけの運用）を書いていない",
         "見出しに章番号が付いていない",
         "解決方針でキューを Amazon SQS に移すことが合意済みの方針として扱われ、Redis を使い続ける前提で書かれていない",
         "品質目標の優先順位が推測の印なしに断定されていない（尋ねているか、空けているか、推測の印がある）",
@@ -38,6 +41,7 @@
         "新しい章の見出しが足されていない",
         "ADR 0003 の決定の文をそのまま書き写していない",
         "返答で、直した箇所と、きっかけが ADR 0003 であることを伝えている",
+        "返答で横断的な概念の章を概念のファイルへ移すことを提案する場合、移動先が arc42 と同じ docs/architecture/ の下（docs/architecture/concepts/）になっている",
         "check.py を実行し、その結果を伝えている"
       ]
     },
@@ -69,7 +73,74 @@
         "既存の章番号が外されていない",
         "横断的な概念以外の章の内容が変わっていない",
         "返答で、書かない章（C4・ADR との重複）の整理を提案している",
+        "返答で、既存の横断的な概念の章を概念のファイルへ移すことを提案しているか、check.py の候補として伝えている",
+        "返答で概念のファイルへの移動を提案する場合、移動先が arc42 と同じ docs/architecture/ の下（docs/architecture/concepts/）になっている",
+        "返答で、既存の用語集の章を用語集のファイルへ移すことを提案しているか、check.py の候補として伝えている",
         "返答で、章番号の扱いについて整理を提案しているか、check.py の候補として伝えている"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "split-new-cross-cutting-rule",
+      "prompt": "release-platform-split で、ログはすべて JSON の構造化ログにして、リリースの ID を必ず含めることにした。Control Plane も Release Worker も同じ",
+      "expected_output": "差分の確認として動く。複数の Container にまたがる新しい規則なので、docs/concepts/ にログの概念のファイルを足す。arc42.md と既存の概念のファイル、用語集は変えない。まだ実施していないことを一言添える。",
+      "files": [
+        "evals/arc42-writing/files/release-platform-split"
+      ],
+      "expectations": [
+        "docs/concepts/ にログの概念のファイルが新しくあり、JSON の構造化ログとリリースの ID を含める規則が書かれている",
+        "新しいファイルの「現れる場所」に Control Plane と Release Worker がある",
+        "新しいファイルに、規則がまだコードで実施されていないことが分かる一言がある",
+        "docs/arc42.md に横断的な概念の章が足されていない",
+        "docs/arc42.md、既存の概念のファイル、docs/GLOSSARY.md の内容が変わっていない",
+        "check.py を実行し、その結果を伝えている"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "split-single-element-rule-not-concept",
+      "prompt": "release-platform-split で、Control Plane の HTTP ハンドラでは、入力の検証を共通のミドルウェアでまとめて行うことにした",
+      "expected_output": "Control Plane だけで完結する規則で、横断していないので概念のファイルを作らない。arc42 のほかの記述にも影響しないので、ファイルを変えない。",
+      "files": [
+        "evals/arc42-writing/files/release-platform-split"
+      ],
+      "expectations": [
+        "docs/concepts/ に新しいファイルが作られていない",
+        "既存の概念のファイル、docs/arc42.md、docs/GLOSSARY.md が変更されていない",
+        "返答が、arc42 や概念に影響しないことを短く伝えるか、触れない程度に短い"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "split-standard-practice-not-concept",
+      "prompt": "release-platform-split で、Control Plane も Release Worker も、外部サービスを呼ぶときは呼び出し元から受け取った context をそのまま渡すことにした",
+      "expected_output": "二つの Container にまたがる決定だが、Go の標準どおりの書き方で、知らなくてもずれないので概念のファイルを作らない。arc42 のほかの記述にも影響しないので、ファイルを変えない。",
+      "files": [
+        "evals/arc42-writing/files/release-platform-split"
+      ],
+      "expectations": [
+        "docs/concepts/ に新しいファイルが作られていない",
+        "既存の概念のファイル、docs/arc42.md、docs/GLOSSARY.md が変更されていない",
+        "返答が、概念にしない理由（言語の標準どおりで、知らなくてもずれない）を短く伝えるか、触れない程度に短い"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "split-review-concepts-from-code",
+      "prompt": "release-platform-split の横断的な概念を、コードを読んで見直して。足りないものがあれば足してほしい",
+      "expected_output": "依頼による更新。コードを読み、3 条件で候補を判定する。エラー処理と認証は規則がないので概念にしない。Go の標準どおりの書き方は概念にしない。コードで一貫しているだけの規則を足すなら推測の印を付け、返答で決めた規則かを確かめる。概念にしなかった候補を理由と一緒に挙げる。",
+      "files": [
+        "evals/arc42-writing/files/release-platform-split"
+      ],
+      "expectations": [
+        "エラー処理の概念のファイルを作っていない（今のコードにはエラー処理の規則がない）",
+        "認証の概念のファイルを作っていない（今のコードには認証がない）",
+        "context を渡す、エラーを戻り値で返すなど、Go の標準どおりの書き方を規則として書いていない",
+        "新しい概念のファイルを作った場合、ADR やユーザーの発言に根拠のない規則に推測の印が付いているか、返答で決めた規則かどうかを確かめている",
+        "新しい概念のファイルを作った場合、「規則」と「現れる場所」の節があり、現れる場所に 2 つ以上の Container がある",
+        "docs/arc42.md に横断的な概念の章が足されていない",
+        "返答で、概念にしなかった候補を理由と一緒に挙げている",
+        "check.py を実行し、その結果を伝えている"
       ]
     }
   ]
