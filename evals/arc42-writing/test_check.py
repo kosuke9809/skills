@@ -45,10 +45,10 @@ class T(unittest.TestCase):
         self.assertNotIn("参照", cats(OK + "\nHTTPS/JSON と TCP/IP で受ける。\n"))
 
     def test_empty_chapter(self):
-        self.assertIn("空の章", cats(OK + "\n## 用語集\n\n"))
+        self.assertIn("空の章", cats(OK + "\n## リスクと技術的負債\n\n"))
 
     def test_only_subheadings_is_empty(self):
-        self.assertIn("空の章", cats(OK + "\n## 用語集\n\n### リリース\n\n"))
+        self.assertIn("空の章", cats(OK + "\n## リスクと技術的負債\n\n### 監査\n\n"))
 
     def test_numbered_known_heading_reports_number_only(self):
         c = cats(OK.replace("## 制約", "## 2. 制約"))
@@ -61,6 +61,22 @@ class T(unittest.TestCase):
     def test_order(self):
         swapped = OK.replace("## 制約\n\nGo で書く。\n\n", "") + "\n## 制約\n\nGo で書く。\n"
         self.assertIn("章の順序", cats(swapped))
+
+    def test_glossary_chapter_in_arc42(self):
+        c = cats(OK + "\n## 用語集\n\n| 用語 | 意味 |\n|---|---|\n| リリース | 公開の単位 |\n")
+        self.assertIn("用語集の章", c)
+        self.assertNotIn("章名", c)
+        self.assertIn("用語集の章", cats(OK + "\n## 12. Glossary\n\nx\n"))
+
+    def test_glossary_file_clean(self):
+        g = "# 用語集\n\n| 用語 | 意味 |\n|---|---|\n| リリース | 公開の単位 |\n"
+        self.assertEqual(check(g), [])
+        self.assertEqual(check(g.replace("# 用語集", "# Glossary")), [])
+
+    def test_glossary_file_line_checks(self):
+        g = "# 用語集\n\n| 用語 | 意味 |\n|---|---|\n"
+        self.assertIn("推測の印", cats(g + "| リリース | 公開の単位（推測） |\n"))
+        self.assertIn("参照", cats(g + "| リリース | `internal/release/model.go` の型 |\n"))
 
     def test_code_block_ignored(self):
         self.assertEqual(check(OK + "\n```\n## アーキテクチャ決定\nhttps://example.com\n```\n"), [])

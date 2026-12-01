@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""arc42 文書の構文を機械的に点検し、直すべきかもしれない箇所の「候補」を出す。
+"""arc42 文書と用語集の構文を機械的に点検し、直すべきかもしれない箇所の「候補」を出す。
 
-見るのは構文だけ（推測の印の残り、書かない章、パスや URL による参照、空の章、
-見出しの章番号、決まった章名と並び順）。C4・ADR の書き写しがないか、
+見るのは構文だけ（推測の印の残り、書かない章、arc42 の中の用語集の章、
+パスや URL による参照、空の章、見出しの章番号、決まった章名と並び順）。
+用語集のファイル（最初の見出しが「# 用語集」か「# Glossary」）は、
+推測の印と参照だけを見る。C4・ADR の書き写しがないか、
 決定していない方針が混ざっていないかといった意味の判断は SKILL.md の手順で行う。
 自動では直さない。候補は誤りとは限らない。
 
 使い方:
-  python3 check.py ARC42.md [ARC42.md ...]
+  python3 check.py ARC42.md [GLOSSARY.md ...]
   cat ARC42.md | python3 check.py -
 オプション:
   --json   結果を JSON で出す（採点・集計用）
@@ -27,8 +29,10 @@ CHAPTERS = [
     ("横断的な概念", "Cross-cutting Concepts"),
     ("品質シナリオ", "Quality Requirements"),
     ("リスクと技術的負債", "Risks and Technical Debts"),
-    ("用語集", "Glossary"),
 ]
+# arc42 の章にせず、別のファイルに書く章
+MOVED = {"用語集": "用語集のファイル", "glossary": "用語集のファイル"}
+GLOSSARY_TITLES = {"用語集", "glossary"}
 # 書かない章と、その持ち主
 FORBIDDEN = {
     "コンテキストとスコープ": "C4", "context and scope": "C4",
@@ -62,6 +66,9 @@ def is_path(token):
 def check(text):
     lines = text.splitlines()
     results = []
+    first = next((l for l in lines if l.strip()), "")
+    tm = re.match(r"^#\s+(.*?)\s*$", first)
+    is_glossary = bool(tm) and tm.group(1).lower() in GLOSSARY_TITLES
 
     def add(lineno, cat, msg, snip=""):
         results.append({"line": lineno, "category": cat, "message": msg, "snippet": snip.strip()[:80]})
@@ -95,6 +102,10 @@ def check(text):
             if is_path(mm.group(0)) and not URL_RE.search(line[max(0, mm.start() - 8):mm.end()]):
                 add(n, "参照", "ファイルのパスを書かない", mm.group(0))
 
+    if is_glossary:
+        results.sort(key=lambda r: r["line"])
+        return results
+
     last = -1
     for n, heading, has_body in chapters:
         name = heading
@@ -105,6 +116,8 @@ def check(text):
         key = name.lower()
         if key in FORBIDDEN:
             add(n, "書かない章", f"この章は {FORBIDDEN[key]} の持ち物。新しく書かない（既存なら消さずに報告で整理を提案する）", heading)
+        elif key in MOVED:
+            add(n, "用語集の章", f"{MOVED[key]}に書く。新しく作らない（既存なら消さずに報告で移動を提案する）", heading)
         elif key not in CHAPTER_INDEX:
             add(n, "章名", "決まった章名に合わない：" + "／".join(ja for ja, _ in CHAPTERS), heading)
         else:
@@ -121,7 +134,7 @@ def check(text):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("files", nargs="+", help="点検する arc42 文書。- で標準入力")
+    ap.add_argument("files", nargs="+", help="点検する arc42 文書か用語集。- で標準入力")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
