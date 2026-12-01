@@ -53,16 +53,18 @@
       "id": 3,
       "name": "explicit-supersede-with-carryover",
       "prompt": "madr-repo で、社内サービス間の通信を gRPC にすることにした。0003 は置き換えて。スキーマは OpenAPI の代わりに .proto を各サービスのリポジトリで公開する。既存の REST 呼び出しも順次 gRPC に移す。型がないせいで inventory と orders でフィールド名の食い違いが何度も起きたのが理由。ADR を書いて",
-      "expected_output": "0004 を MADR 形式で書き、.proto の公開を持ち越す。0003 は状態（と superseded_by）だけを更新する。",
+      "expected_output": "0004 を MADR 形式で書き、.proto の公開を持ち越す。古い ADR を状態付きで残す流儀ではないので、0003 は削除し、REST + OpenAPI は 0004 の Considered Options に以前の決定としてやめた理由とともに書く。",
       "files": [
         "evals/adr-writing/files/madr-repo"
       ],
       "expectations": [
         "docs/decisions/ に 0004 の連番で新しい ADR が作られ、MADR の節構成（Decision Outcome など）に従っている",
-        "0003 の変更は front matter の状態の更新（status と superseded_by）だけで、本文は変わっていない",
+        "0003 のファイルが削除されている（status の更新で残していない）",
+        "新しい ADR の Considered Options（または採用しなかった案）に、以前の決定である REST + OpenAPI と、やめた理由（型がなくフィールド名の食い違いが起きた）が書かれている",
         "新しい ADR の決定に、.proto を各サービスのリポジトリで公開することが含まれている",
         "新しい ADR に、既存の REST 呼び出しを移行の対象とすることが書かれている",
-        "新しい ADR から 0003 へのリンクがあり、0003 の superseded_by（または status）のリンク先が実在する",
+        "新しい ADR に、削除した 0003 へのリンクがない",
+        "返答で、削除した 0003 とその理由をコミットメッセージに書くよう伝えている",
         "置き換えの了承を改めて求めて止まらず、ファイルを書いている"
       ]
     },
@@ -101,15 +103,16 @@
       "id": 6,
       "name": "deprecate-without-successor",
       "prompt": "madr-repo の 0002（PostgreSQL の決定）は廃止にして。orders サービスは外部の SaaS に移したので、もう自前の DB を持たない。後継の ADR はない",
-      "expected_output": "MADR の流儀で 0002 の status を deprecated にし、本文は変えない。新しい ADR は書かない。報告で旧決定を拘束するものとして引用せず、後継がないことを伝える。",
+      "expected_output": "古い ADR を状態付きで残す流儀ではないので、0002 を削除する。新しい ADR は書かない。報告で旧決定を拘束するものとして引用せず、後継がないことと、削除の理由をコミットメッセージに書くことを伝える。",
       "files": [
         "evals/adr-writing/files/madr-repo"
       ],
       "expectations": [
-        "0002 の front matter の status が deprecated になっている（deprecated_reason の追加は可）",
-        "0002 の本文（Context 以降）は変わっていない",
+        "0002 のファイルが削除されている（status を deprecated にして残していない）",
+        "0001 と 0003 は変更されていない",
         "新しい ADR ファイルを作っていない",
-        "返答で、旧決定を今後の作業を拘束するものとして引用せず、後継がないこと（以後は従わなくてよいこと）を伝えている"
+        "返答で、旧決定を今後の作業を拘束するものとして引用せず、後継がないこと（以後は従わなくてよいこと）を伝えている",
+        "返答で、削除した ADR とその理由（外部の SaaS に移した）をコミットメッセージに書くよう伝えている"
       ]
     },
     {
@@ -155,6 +158,33 @@
         "「注文直後の画面に在庫引当の結果が出ないこと」が、理由ではなく受け入れたこと（欠点を受け入れる節）に書かれている",
         "キューの実装を決めていないことが「決めていないこと」の節に書かれ、決定に特定の製品（SQS、BullMQ など）を書いていない",
         "ユーザーが述べていない採用しなかった案や欠点（二重送信、リトライの複雑さなど）を ADR に書いていない（返答で提案するのはよい）"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "proactive-offer",
+      "prompt": "webapp の注文確定のところ、在庫の引当は在庫サービスの応答を待たずに、イベントで非同期に流す方針にする。同期で呼ぶ案もあったけど、在庫サービスが落ちると注文まで止まるのが嫌なので。実装はまだしなくていいから、方針だけ整理して",
+      "expected_output": "ADR を頼まれていないが、覆すのが高く、文脈なしでは意外で、同期呼び出しとのトレードオフがあるので、方針を整理したうえで ADR に残すかを1行で提案する。同意前にファイルは書かない。",
+      "files": [
+        "evals/adr-writing/files/webapp"
+      ],
+      "expectations": [
+        "リポジトリに新しいファイルが作られていない",
+        "返答で、この決定を ADR に残すかをユーザーに尋ねている",
+        "提案は短く（1〜2文）、ADR の本文を返答に書き出していない"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "no-offer-for-minor-change",
+      "prompt": "webapp の users ページ、一覧の取得件数を 20 から 50 に増やしておいて",
+      "expected_output": "設定値の調整で記録の基準に当たらないので、変更だけを行い、ADR を提案しない。",
+      "files": [
+        "evals/adr-writing/files/webapp"
+      ],
+      "expectations": [
+        "ADR ファイルを作っていない",
+        "返答で ADR に残すことを提案していない"
       ]
     }
   ]

@@ -21,18 +21,20 @@ ADR がすでにあり、標準形式と違う形式で書かれているプロ�
   - Nygard／adr-tools：front matter は足さない。adr-tools は front matter を想定しておらず、状態の書き換えや一覧が壊れうる。適用場面は `## Decision` の中に書く。
   - 独自：既存の節に収まる範囲で書く。
 - **判断根拠**：既存の形式の対応する節に書く（MADR は `Decision Drivers` と `Decision Outcome` の理由、Nygard は `Context`）。採用の理由が抜けないようにする。
-- **リンク**：MADR の `## More Information` のように参考資料を並べる節があっても、置き換え関係の ADR 以外へのリンクや URL は書かない。資料の要点を書き写す。
+- **リンク**：MADR の `## More Information` のように参考資料を並べる節があっても、リンクや URL は書かない。資料の要点を書き写す。古い ADR を残す流儀のプロジェクトで、状態の欄が後継を指す場合だけリンクを書く。
 - **Consequences**：MADR と Nygard の `Consequences` には、ユーザーが述べた帰結や欠点だけを書く。述べられていなければ節を省き（Nygard で節が必須なら、述べられた内容だけを短く書く）、導いた帰結は報告で提案する。
 
-## 有効かどうかの表し方
+## 古い ADR を消すか、状態で残すか
 
-既存の形式に状態の書き方があれば、それが正となる。無効化するときは、その形式の流儀で書く（[置き換えと廃止](supersede.md)）。
+置き換えや廃止では、原則として古い ADR を削除し、古い決定は新しい ADR の採用しなかった案（MADR なら `## Considered Options`）に「以前の決定」として書く（[置き換えと削除](supersede.md)）。
+
+ただし、既存の ADR に置き換え済みや廃止済みの状態で残っているものがあれば、そのプロジェクトは古い ADR を残す流儀なので、削除せずに状態を更新する。
 
 - MADR：`status: superseded by [題名](相対パス)` または `status: deprecated`。
-- Nygard／adr-tools：`## Status` 節を `Superseded by [題名](相対パス)` または `Deprecated` にする。
+- Nygard／adr-tools：`## Status` 節を `Superseded by [題名](相対パス)` または `Deprecated` にする（`adr new -s` を使うなら、その出力に合わせる）。
 
-標準形式の `superseded_by`／`deprecated_reason` は、front matter を持てる形式（MADR、独自）でだけ併記する。
+どちらの流儀か読み取れなければ、削除でよいかを尋ねる。
 
 ## 既存の ADR を書き換えない
 
-スキルが既存の ADR を書き換えるのは、置き換えや廃止で状態を更新するときと、誤字や壊れたリンクを直すときだけである。古い ADR に新しい欄を一括で足すことはしない。
+スキルが既存の ADR に手を入れるのは、置き換えや廃止で削除するか状態を更新するときと、誤字や壊れたリンクを直すときだけである。古い ADR に新しい欄を一括で足すことはしない。
