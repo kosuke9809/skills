@@ -2,8 +2,8 @@
 """ADR の構文を機械的に点検し、直すべきかもしれない箇所の「候補」を出す。
 
 見るのは構文だけ（メタデータの型、必須の節と順序、空の節、決定に紛れた
-パスや言い切っていない語、推測の印、無効化のリンク、置き換え関係の ADR
-以外へのリンクや URL）。記録すべき粒度か、
+パスや言い切っていない語、推測の印、標準形式に残った無効化の欄、リンクや
+URL、既存形式の状態の欄が指す後継のリンク切れ）。記録すべき粒度か、
 根拠が十分か、捏造がないかといった意味の判断は SKILL.md の手順 6 で行う。
 自動では直さない。
 
@@ -55,7 +55,9 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 URL_RE = re.compile(r"\b(?:https?|ftp)://[^\s)>\]]+|\bwww\.[^\s)>\]]+", re.IGNORECASE)
 # インラインリンク [x](target) と参照リンクの定義 [x]: target
 MD_LINK_RE = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'(][^)]*)?\)|^\s*\[[^\]]+\]:\s*<?(\S+?)>?(?:\s|$)")
-REF_HINT = "ADR は単体で読めるように書く。要点を書き写し、出典は PR の説明かコミットメッセージに書く。リンクは置き換え関係の ADR にだけ使う"
+REF_HINT = "ADR は単体で読めるように書く。要点を書き写し、出典は PR の説明かコミットメッセージに書く"
+ADR_LINK_HINT = "標準形式ではほかの ADR にもリンクしない。古い ADR は削除されるのでリンクが切れる。以前の決定は「採用しなかった案」に書き写す"
+RETIRE_KEYS = ("superseded_by", "deprecated_reason", "status", "invalidated")
 
 
 def is_sibling_adr(target, path):
@@ -162,16 +164,15 @@ def check(text, path=None, max_decisions=4, fmt="auto"):
         has_std_fm = isinstance(fm, dict) and "boundary" in fm and "status" not in fm
         is_standard = has_std_section or has_std_fm
 
-    retired = isinstance(fm, dict) and (fm.get("superseded_by") or fm.get("deprecated_reason"))
-
     # メタデータ（標準形式、または front matter を持つ既存形式）
     if fm is None:
         if is_standard:
             add(1, "front matter", "標準形式なのに front matter がない")
     else:
-        if fm.get("superseded_by") and fm.get("deprecated_reason"):
-            add(1, "無効化", "superseded_by と deprecated_reason は同時に付けない")
-        if is_standard and not retired:
+        if is_standard:
+            for k in RETIRE_KEYS:
+                if k in fm:
+                    add(1, "無効化", f"標準形式は `{k}` を持たない。ADR ディレクトリの ADR はすべて有効で、置き換えた・廃止した ADR は削除する")
             if not fm.get("date"):
                 add(1, "必須欄", "`date` がない")
             if not fm.get("topics"):
@@ -186,14 +187,16 @@ def check(text, path=None, max_decisions=4, fmt="auto"):
             add(1, "型", "`topic` ではなく `topics`（配列）を使う")
         if "boundary" in fm and not isinstance(fm["boundary"], bool):
             add(1, "型", f"`boundary` は true / false（現在: {fm['boundary']}）")
-        if "invalidated" in fm:
-            add(1, "型", "`invalidated` ではなく `superseded_by` か `deprecated_reason` を使う")
+        # 既存形式で古い ADR を状態付きで残す流儀のとき：後継のリンク切れ
         target = fm.get("superseded_by")
-        if target and path:
+        status = str(fm.get("status") or "")
+        if not target and re.match(r"(?i)superseded by", status) and "](" in status:
+            target = status
+        if target and path and not is_standard:
             t = re.sub(r"^.*\]\(([^)]+)\).*$", r"\1", str(target)).split("#")[0]
             if not re.match(r"^[a-z]+://", t):
                 if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(path), t))):
-                    add(1, "リンク切れ", f"superseded_by のリンク先がない: {t}")
+                    add(1, "リンク切れ", f"後継のリンク先がない: {t}")
 
     # 標準形式：必須の節、順序、空の節
     if is_standard:
@@ -215,7 +218,7 @@ def check(text, path=None, max_decisions=4, fmt="auto"):
             if not re.search(r"理由[：:]|Reason[：:]", body, re.IGNORECASE):
                 add(hs[rat][0], "判断根拠", "「理由：」の箇条書きがない。採用した案がなぜ選ばれたかを書いたか")
 
-    # 行番号付きのパス、推測の印、外部への参照（本文全体。front matter の superseded_by / status は対象外）
+    # 行番号付きのパス、推測の印、外部への参照（本文全体。front matter は対象外）
     fence = False
     for n in range(body_start, len(lines)):
         line = lines[n]
@@ -235,8 +238,12 @@ def check(text, path=None, max_decisions=4, fmt="auto"):
             target = m.group(1) or m.group(2)
             if any(a <= m.start(1 if m.group(1) else 2) < b for a, b in url_spans):
                 continue  # URL として出し済み
-            if target.startswith("#") or is_sibling_adr(target, path):
+            if target.startswith("#"):
                 continue
+            if is_sibling_adr(target, path):
+                if is_standard:
+                    add(n + 1, "ADR へのリンク", ADR_LINK_HINT, target)
+                continue  # 既存形式では、状態の流儀に沿った後継へのリンクとして許す
             add(n + 1, "外部への参照", REF_HINT, target)
         if INFERRED_RE.search(line):
             add(n + 1, "推測の印", "ユーザーに確かめたか。確かめたら印を外す", line)
