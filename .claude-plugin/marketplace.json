@@ -1,0 +1,16 @@
+{
+  "name": "kosuke9809-skills",
+  "description": "日本語の文章を書くためのスキル",
+  "owner": {
+    "name": "kosuke9809"
+  },
+  "plugins": [
+    {
+      "name": "japanese-writing",
+      "description": "日本語の文章を、読者と媒体に合わせて起草・推敲・講評する",
+      "source": "./japanese-writing",
+      "strict": false,
+      "skills": ["./"]
+    }
+  ]
+}
